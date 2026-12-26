@@ -29,7 +29,7 @@ public class TicketServiceTest {
     */
    private static void testCustomerCreation() {
 
-        TicketService service = new TicketService();
+        TicketService service = new TicketService(new InMemoryTicketRepository());
 
         Customer customer = service.createCustomer(
             "Zozo Roro",
@@ -45,7 +45,7 @@ public class TicketServiceTest {
      */
     private static void testTicketCreation() {
 
-        TicketService service = new TicketService();
+        TicketService service = new TicketService(new InMemoryTicketRepository());
 
         Customer customer = service.createCustomer(
                 "Alice Martin",
@@ -70,7 +70,7 @@ public class TicketServiceTest {
    */
   private static void testInvalidCustomer() {
 
-    TicketService service = new TicketService();
+    TicketService service = new TicketService(new InMemoryTicketRepository());
 
     boolean rejected = false;
 
@@ -93,7 +93,7 @@ public class TicketServiceTest {
   */
   private static void testInvalidTitle() {
 
-    TicketService service = new TicketService();
+    TicketService service = new TicketService(new InMemoryTicketRepository());
 
     Customer customer = service.createCustomer(
         "Zozo Roro",
@@ -122,7 +122,7 @@ public class TicketServiceTest {
      */
     private static void testListProtection() {
 
-        TicketService service = new TicketService();
+        TicketService service = new TicketService(new InMemoryTicketRepository());
 
         service.createCustomer(
                 "Alice Martin",

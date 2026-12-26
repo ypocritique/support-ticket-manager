@@ -1,17 +1,19 @@
 import java.util.Scanner;
 
 /*
- * Main is the application's entry point.
+ * Main is the composition root.
  *
- * It's only responsibility is to assemble
- * the application components and start the UI.
+ * It creates objects and connects their dependencies.
 */
 public class Main {
 
     public static void main(String[] args) {
 
-        // Create the application service.
-        TicketService service = new TicketService();
+        // Create the concrete storage implementation.
+        TicketRepository repository = new InMemoryTicketRepository();
+
+        // Inject the repository into the service.
+        TicketService service = new TicketService(repository);
 
         // Create a Scanner connected to keyboard input.
         Scanner scanner = new Scanner(System.in);
@@ -21,5 +23,8 @@ public class Main {
 
         // Start the interactive application.
         ui.start();
+
+        // Close the scanner when finished.
+        scanner.close();
     }
 }

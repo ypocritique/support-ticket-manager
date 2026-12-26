@@ -1,22 +1,42 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /*
- * TicketService provides methods for managing tickets.
+ * TicketService coordinates business operations.
  *
- * It does not read keyboard input, print menus or depend on Scanner.
- * 
- * It does create customers, create tickets, find customers and return stored objects.
+ * It depends on TicketRepository, not HashMap.
  */
 public class TicketService {
 
-    // Private lists store references to domain objects.
+    // Customer remain in memory for this milestone.
     private final List<Customer> customers = new ArrayList<>();
-    private final List<Ticket> tickets = new ArrayList<>();
+
+    /*
+     * The service knows the repository interface.
+     * It does not know which implementation is used.
+     */
+    private final TicketRepository ticketRepository;
 
     // Simple ID generators for our in-memory application.
     private int nextCustomerId = 1;
     private int nextTicketId = 1;
+
+    /*
+     * Constructor injection.
+     *
+     *  The repository is supplied when the service is created.
+     */
+    public TicketService(TicketRepository ticketRepository) {
+
+        if (ticketRepository == null) {
+            throw new IllegalArgumentException(
+                "Ticket repository is required."
+            );
+        }
+
+        this.ticketRepository = ticketRepository;
+    }
 
     /*
      *Create a customer 
@@ -27,7 +47,7 @@ public class TicketService {
    public Customer createCustomer(String name, String email) {
        // Validation logic would go here
        Customer customer = new Customer(
-            nextCustomerId++, 
+            nextCustomerId, 
             name, 
             email
         );
@@ -48,7 +68,7 @@ public class TicketService {
   /*
    * Find a customer using their unique ID.
    *
-   *  Returns null ifu no customer matches.
+   *  Returns null if no customer matches.
   */
   public Customer findCustomerById(int id) {
 
@@ -62,6 +82,7 @@ public class TicketService {
 
   /*
    * Create a support ticket for an existing customer.
+   * and save it through the repository.
   */
   public Ticket createTicket(
         String title,
@@ -86,17 +107,33 @@ public class TicketService {
                 customer
             );
 
-            // Store the ticket only after successful construction.
-            tickets.add(ticket);
+            // The service delegates storage. It does not call HashMap.put().
+            ticketRepository.save(ticket);
+
             nextTicketId++;
 
             return ticket;
         }
 
         /*
-         * Return a defensive copy of the ticket list.
+         * Retrieve tickets through ther repository.
         */
         public List<Ticket> getTickets() {
-            return new ArrayList<>(tickets);
+
+            List<Ticket> result = ticketRepository.findAll();
+
+            // HashMap does not guarantee ordering.
+            result.sort(
+                    (first, second) -> 
+                            Integer.compare(first.getId(), second.getId())
+            );
+            return result;
+        }
+
+        /*
+         * Find a ticket by its ID.
+        */
+        public Optional<Ticket> findTicketById(int id) {
+            return ticketRepository.findById(id);
         }
 }
