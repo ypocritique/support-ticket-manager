@@ -16,7 +16,7 @@ public class Ticket {
     private final TicketPriority priority;
 
     // Status changes throughout the ticket lifecycle.
-    private /*final*/ TicketStatus status; // had to remove 'final' to assign 'newStatus'.
+    private /*final*/ TicketStatus status; // had to remove 'final' to assign a 'newStatus'.
 
     /*
      * Constructor used by our existing service.
@@ -117,7 +117,7 @@ public class Ticket {
         }
 
         /* 
-         * Change the ticket status.
+         * Change the ticket'status while enforcing business rules.
          *
          * This method owns the rule for valid transition.
          */

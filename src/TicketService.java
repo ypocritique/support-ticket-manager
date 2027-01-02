@@ -215,11 +215,14 @@ public class TicketService {
     public Ticket changeTicketStatus(
             int ticketId,
             TicketStatus newStatus) {
-        Ticket ticket = getTicketOrThrow(ticketId);
 
+        // Retrieve the ticket or throw an exception if it does not exist.
+        Ticket ticket = getTicketOrThrow(ticketId);
+         
+        // Apply the domain rule.
         ticket.changesStatus(newStatus);
 
-        // Persist the changed ticket through the repository contract.
+        // Delegate storage to the repository.
         ticketRepository.save(ticket);
 
         return ticket;
